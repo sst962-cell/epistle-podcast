@@ -1,0 +1,49 @@
+name: Daily episode
+
+on:
+  schedule:
+    - cron: '23 9 * * *'      # every day, about 4 a.m. Eastern; GitHub may run it a little late
+  workflow_dispatch:           # lets you start one by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency: daily-episode
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bring in the episodes already made
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --heads origin episodes >/dev/null 2>&1; then
+            git clone --depth 1 --branch episodes "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" out
+            rm -rf out/.git
+          else
+            mkdir out
+          fi
+
+      - name: Write and voice today's episode
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPISTLE_SITE: ${{ vars.EPISTLE_SITE }}
+          TTS_MODEL: ${{ vars.TTS_MODEL }}
+          TEXT_MODEL: ${{ vars.TEXT_MODEL }}
+        run: python3 make_episode.py --out out ${EPISTLE_SITE:+--site "$EPISTLE_SITE"}
+
+      - name: Publish, keeping only the newest week
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b episodes
+          git config user.name "epistle-bot"
+          git config user.email "epistle-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Episodes through $(date -u +%F)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" episodes
