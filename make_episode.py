@@ -8,8 +8,8 @@ import argparse, base64, datetime as dt, json, os, random, re, subprocess, sys, 
 
 KEEP_DAYS = 7
 HOSTS = {'Hannah': os.environ.get('VOICE_A') or 'Sulafat', 'Eli': os.environ.get('VOICE_B') or 'Charon'}
-TEXT_MODEL = os.environ.get('TEXT_MODEL') or 'gemini-2.5-flash'
-TTS_MODELS = [m for m in [os.environ.get('TTS_MODEL'), 'gemini-2.5-flash-preview-tts', 'gemini-3.1-flash-tts-preview'] if m]
+TEXT_MODEL = os.environ.get('TEXT_MODEL') or 'gemini-3.5-flash-lite'
+TTS_MODELS = [m for m in [os.environ.get('TTS_MODEL'), 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'] if m]
 API = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'
 NOT_PEOPLE = {'hts', 'verbum', 'skriflig', 'wtj', 'heidelberg', 'didache'}   # journals, a catechism and a church order have no one to introduce
 SOURCE_WORDS = 2800
