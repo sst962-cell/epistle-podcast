@@ -190,7 +190,7 @@ def main():
     ap.add_argument('--date')
     ap.add_argument('--force', action='store_true')
     o = ap.parse_args()
-    key = os.environ.get('GEMINI_API_KEY', '')
+    key = ''.join(os.environ.get('GEMINI_API_KEY', '').split())
     if not key and not o.mock:
         sys.exit('Set GEMINI_API_KEY (see README).')
     os.makedirs(o.out, exist_ok=True)
