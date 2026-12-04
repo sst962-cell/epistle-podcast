@@ -183,7 +183,7 @@ def encode(pcm, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--site', default=os.environ.get('EPISTLE_SITE', 'https://epistleapp.netlify.app'))
+    ap.add_argument('--site', default=os.environ.get('EPISTLE_SITE') or 'https://epistleapp.netlify.app')
     ap.add_argument('--out', default='out')
     ap.add_argument('--mock', action='store_true')
     ap.add_argument('--author')
