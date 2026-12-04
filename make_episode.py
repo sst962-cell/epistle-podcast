@@ -109,7 +109,7 @@ SOURCE
 def post(model, body, key, tries=6):
     data = json.dumps(body).encode()
     for n in range(tries):
-        req = urllib.request.Request(API % model, data, {'Content-Type': 'application/json', 'x-goog-api-key': key})
+        req = urllib.request.Request(API % model + '?key=' + key, data, {'Content-Type': 'application/json', 'x-goog-api-key': key})
         try:
             return json.load(urllib.request.urlopen(req, timeout=300))
         except urllib.error.HTTPError as e:
@@ -191,6 +191,7 @@ def main():
     ap.add_argument('--force', action='store_true')
     o = ap.parse_args()
     key = ''.join(os.environ.get('GEMINI_API_KEY', '').split())
+    print('key check: starts with %s, %d characters' % (key[:3], len(key)))
     if not key and not o.mock:
         sys.exit('Set GEMINI_API_KEY (see README).')
     os.makedirs(o.out, exist_ok=True)
