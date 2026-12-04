@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 9 * * *'      # every day, about 4 a.m. Eastern; GitHub may run it a little late
   workflow_dispatch:           # lets you start one by hand from the Actions tab
+    inputs:
+      replace:
+        description: Replace today's episode if one already exists
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +42,8 @@ jobs:
           EPISTLE_SITE: ${{ vars.EPISTLE_SITE }}
           TTS_MODEL: ${{ vars.TTS_MODEL }}
           TEXT_MODEL: ${{ vars.TEXT_MODEL }}
-        run: python3 make_episode.py --out out ${EPISTLE_SITE:+--site "$EPISTLE_SITE"}
+          REPLACE: ${{ inputs.replace }}
+        run: python3 make_episode.py --out out ${EPISTLE_SITE:+--site "$EPISTLE_SITE"} ${REPLACE:+$( [ "$REPLACE" = "true" ] && echo --force )}
 
       - name: Publish, keeping only the newest week
         env:
