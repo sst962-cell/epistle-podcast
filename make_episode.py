@@ -142,7 +142,7 @@ def post(model, body, key, tries=6):
 
 def write_script(key, a, source, kind, work, label, minutes):
     real = {5: 780, 8: 1120, 10: 1400}[minutes]
-    target = int(real * 1.5)   # the model writes about two thirds of what it is asked for
+    target = int(real * 2.2)   # the model writes less than half of what it is asked for
     prompt = (PROMPT_WRITING if kind == 'writing' and work else PROMPT_STORY).format(
         name=a['name'], yrs=a['yrs'], source=source, work=work, label=label, target='{:,}'.format(target), minutes=minutes, common=COMMON)
     body = {'contents': [{'parts': [{'text': prompt}]}],
@@ -153,14 +153,20 @@ def write_script(key, a, source, kind, work, label, minutes):
                         'speaker': {'type': 'STRING', 'enum': list(HOSTS)}, 'text': {'type': 'STRING'}}}}}}}}
     best = None
     for attempt in range(3):
-        r = post(TEXT_MODEL, body, key)
-        j = json.loads(r['candidates'][0]['content']['parts'][0]['text'])
+        try:
+            r = post(TEXT_MODEL, body, key, tries=4 if best is None else 2)
+            j = json.loads(r['candidates'][0]['content']['parts'][0]['text'])
+        except Exception as e:
+            if best is not None:        # Google is busy; settle for the best script already in hand
+                print('  script try %d failed (%s); using the best so far' % (attempt + 1, str(e)[:80]))
+                break
+            raise
         j['turns'] = [t for t in j['turns'] if t['text'].strip()]
         n = words(' '.join(t['text'] for t in j['turns']))
         print('  script try %d: %d words (aiming for %d)' % (attempt + 1, n, real))
         if best is None or n > best[0]:
             best = (n, j)
-        if n >= real * 0.85:
+        if n >= real * 0.8:
             break
     if best[0] < 500:
         raise RuntimeError('script came back too short')
